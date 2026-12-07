@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora do Simples Nacional</title>
+<meta name="description" content="Calculadora do DAS do Simples Nacional, com Fator R, segregação de receitas e a CBS/IBS no DAS a partir de 2027.">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --texto: #1c2430; --suave: #5b6675; --borda: #dde2e8;
+    --destaque: #0b6e4f; --destaque-claro: #e3f3ec; --erro: #b42318; --erro-claro: #fdecea; --aviso: #8a5a00; --aviso-claro: #fff4dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151b; --card: #1a2029; --texto: #e6eaf0; --suave: #9aa5b4; --borda: #2c3542;
+      --destaque: #3ecf96; --destaque-claro: #173a2e; --erro: #ff8a80; --erro-claro: #3a1d1b; --aviso: #ffcc66; --aviso-claro: #3a2f17;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--suave); margin: 0 0 20px; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .grade > * { min-width: 0; }
+  @media (max-width: 760px) { .grade { grid-template-columns: minmax(0, 1fr); } .card { padding: 16px 14px; } }
+  .card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 20px; }
+  label { display: block; font-weight: 600; font-size: .85rem; margin: 14px 0 4px; }
+  label:first-child { margin-top: 0; }
+  .dica { font-weight: 400; color: var(--suave); }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--borda); border-radius: 8px; background: var(--bg); color: var(--texto); font: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--destaque); outline-offset: -1px; }
+  .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .linha3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .abas { display: flex; gap: 6px; }
+  .abas button { flex: 1; padding: 8px; border: 1px solid var(--borda); background: var(--bg); color: var(--texto); border-radius: 8px; cursor: pointer; font: inherit; }
+  .abas button[aria-pressed="true"] { background: var(--destaque); color: var(--card); border-color: var(--destaque); font-weight: 600; }
+  .info { font-size: .85rem; color: var(--suave); margin-top: 4px; min-height: 1.2em; }
+  .info.ok { color: var(--destaque); }
+  .info.ruim { color: var(--erro); }
+  .caixa { border-radius: 8px; padding: 10px 12px; font-size: .88rem; margin-top: 12px; }
+  .caixa.aviso { background: var(--aviso-claro); color: var(--aviso); }
+  .caixa.erro { background: var(--erro-claro); color: var(--erro); }
+  button.calcular { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: var(--destaque); color: var(--card); font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+  button.calcular:disabled { opacity: .6; cursor: wait; }
+  .vazio { color: var(--suave); text-align: center; padding: 40px 10px; }
+  .total { background: var(--destaque-claro); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .total .rotulo { font-size: .85rem; color: var(--suave); }
+  .totais { margin-top: 12px; border-top: 1px solid var(--borda); padding-top: 6px; }
+  .tot-linha { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; padding: 6px 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .tot-linha + .tot-linha { border-top: 1px dashed var(--borda); }
+  .tot-linha:first-child b { color: var(--destaque); }
+  .tot-linha small { display: block; font-size: .72rem; color: var(--suave); }
+  .tot-carga { color: var(--suave); font-size: .82rem; }
+  .total .valor { font-size: 1.8rem; font-weight: 700; color: var(--destaque); font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--borda); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: .78rem; color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  @media (max-width: 480px) { th, td { padding: 7px 3px; font-size: .82rem; } th { font-size: .66rem; letter-spacing: 0; } }
+  tfoot td { font-weight: 700; border-bottom: 0; }
+  details { margin-top: 14px; font-size: .85rem; }
+  summary { cursor: pointer; color: var(--suave); }
+  details p { margin: 6px 0; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 10px; border-radius: 8px; font-size: .78rem; max-height: 320px; overflow: auto; }
+  .nao { color: var(--suave); }
+  .tag { display:inline-block; font-size:.72rem; padding:1px 6px; border-radius:6px; background: var(--aviso-claro); color: var(--aviso); margin-left:4px; }
+  footer a { color: inherit; }
+  #comparativo { margin-top: 18px; border-top: 1px solid var(--borda); padding-top: 14px; }
+  #compSn { margin-top: 10px; }
+  .comp-titulo { font-size: 1rem; font-weight: 700; display: block; }
+  .comp-det > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; background: var(--bg); }
+  .comp-det > summary::-webkit-details-marker { display: none; }
+  .comp-det > summary:hover { border-color: var(--destaque); }
+  .comp-resumo { grid-column: 1; font-size: .88rem; color: var(--texto); }
+  .comp-abrir { grid-column: 2; grid-row: 1 / span 2; font-size: .8rem; color: var(--destaque); font-weight: 600; white-space: nowrap; }
+  .comp-abrir::after { content: "Ver detalhes ▾"; }
+  .comp-det[open] .comp-abrir::after { content: "Recolher ▴"; }
+  .comp-det[open] > summary { margin-bottom: 8px; }
+  .comp-dif { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 6px; font-weight: 700; font-size: .8rem; background: var(--bg); }
+  .comp-dif.sobe { background: var(--aviso-claro); color: var(--aviso); }
+  .comp-dif.cai { background: var(--destaque-claro); color: var(--destaque); }
+  .comp-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 10px 0; }
+  .comp-campos label { margin: 0 0 4px; font-size: .78rem; }
+  .comp-campos .dica { font-size: .72rem; color: var(--suave); margin-top: 2px; }
+  table.comp td:nth-child(2), table.comp th:nth-child(2) { white-space: nowrap; }
+  table.comp tr.grupo td { font-weight: 600; }
+  table.comp tr.sub td { font-size: .82rem; color: var(--suave); padding-top: 3px; padding-bottom: 3px; border-bottom: 0; }
+  table.comp tr.sub td:first-child { padding-left: 16px; }
+  table.comp tr.beneficio td { background: var(--destaque-claro); color: var(--destaque); font-size: .84rem; border-bottom: 0; padding-top: 6px; padding-bottom: 6px; }
+  table.comp tr.beneficio td:first-child { padding-left: 12px; border-left: 3px solid var(--destaque); border-radius: 6px 0 0 6px; }
+  table.comp tr.beneficio td:last-child { font-weight: 700; border-radius: 0 6px 6px 0; }
+  .selo-benef { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; background: var(--destaque); color: var(--card); font-size: .68rem; font-weight: 700; letter-spacing: .02em; vertical-align: 1px; }
+  .caixa.ok-caixa { background: var(--destaque-claro); color: var(--destaque); }
+  .chave { display: flex; align-items: center; gap: 10px; font-weight: 400; font-size: .88rem; margin: 10px 0 8px; cursor: pointer; user-select: none; }
+  .chave input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chave .trilho { position: relative; flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--borda); transition: background .15s; }
+  .chave .trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .chave input:checked + .trilho { background: var(--destaque); }
+  .chave input:checked + .trilho::after { transform: translateX(16px); }
+  .chave input:focus-visible + .trilho { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .chave input:disabled ~ span { opacity: .55; }
+  .chave:has(input:disabled) { cursor: not-allowed; }
+  .contagem { font-size: .8rem; color: var(--suave); margin-top: 4px; }
+  .rotulo-ajuda { display: flex; align-items: center; gap: 6px; }
+  .ajuda { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--destaque); background: var(--card); color: var(--destaque); font: 700 .8rem system-ui, sans-serif; cursor: pointer; line-height: 1; padding: 0; flex: none; }
+  .ajuda:hover, .ajuda:focus-visible { background: var(--destaque); color: var(--card); }
+  .painel { position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100%); background: var(--card); border-left: 1px solid var(--borda); box-shadow: -8px 0 24px rgba(0,0,0,.12); padding: 20px; overflow-y: auto; transform: translateX(100%); transition: transform .2s ease; z-index: 10; }
+  .painel.aberto { transform: translateX(0); }
+  .painel h2 { font-size: 1.1rem; margin: 0 32px 12px 0; }
+  .painel h3 { font-size: .95rem; margin: 18px 0 6px; color: var(--destaque); }
+  .painel p, .painel li { font-size: .9rem; margin: 6px 0; }
+  .rotulo-codigo { justify-content: space-between; flex-wrap: wrap; margin-top: 14px; }
+  .rotulo-codigo label { margin: 0; }
+  .resultados .tag-est { color: var(--destaque); font-weight: 700; font-size: .75rem; display: block; margin-top: 2px; }
+  .resultados .ruim { color: var(--erro); }
+  .link-busca { border: 0; background: none; color: var(--destaque); font: 600 .82rem system-ui, sans-serif; cursor: pointer; padding: 2px 0; text-decoration: underline; text-underline-offset: 2px; }
+  .busca-abas { display: flex; gap: 6px; margin: 10px 0; }
+  .busca-abas button { flex: 1; padding: 7px; border: 1px solid var(--borda); background: var(--bg); color: var(--texto); border-radius: 8px; cursor: pointer; font: inherit; font-size: .85rem; }
+  .busca-abas button[aria-pressed="true"] { background: var(--destaque); color: var(--card); border-color: var(--destaque); font-weight: 600; }
+  .resultados { list-style: none; padding: 0 !important; margin: 10px 0 0 !important; }
+  .resultados li { margin: 0 0 6px; }
+  .resultados button { width: 100%; text-align: left; border: 1px solid var(--borda); border-radius: 8px; background: var(--bg); color: var(--texto); padding: 8px 10px; cursor: pointer; font: inherit; font-size: .85rem; line-height: 1.35; }
+  .resultados button:hover, .resultados button:focus-visible { border-color: var(--destaque); outline: none; }
+  .resultados .cod { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: var(--destaque); display: block; }
+  .resultados .cam { color: var(--suave); font-size: .78rem; display: block; margin-top: 2px; }
+  .resultados mark { background: var(--destaque-claro); color: inherit; border-radius: 3px; }
+  .painel ul { padding-left: 18px; margin: 6px 0; }
+  .painel code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .painel .fechar { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border: 1px solid var(--borda); border-radius: 8px; background: var(--bg); color: var(--texto); font-size: 1.1rem; cursor: pointer; }
+  .fundo { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 9; }
+  @media (prefers-reduced-motion: reduce) { .painel { transition: none; } }
+  .conceitos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 20px; }
+  .conceito { display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px 16px; border: 1px solid var(--borda); border-radius: 12px; background: var(--card); color: var(--texto); font: inherit; cursor: pointer; }
+  .conceito:hover, .conceito:focus-visible { border-color: var(--destaque); }
+  .conceito .q { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--destaque); color: var(--destaque); display: grid; place-items: center; font-weight: 700; }
+  .conceito:hover .q { background: var(--destaque); color: var(--card); }
+  .conceito small { display: block; font-size: .78rem; color: var(--suave); margin-top: 2px; }
+  .linha-tempo { list-style: none; padding: 0; margin: 8px 0; }
+  .linha-tempo li { border-left: 3px solid var(--destaque); padding: 2px 0 10px 12px; margin: 0; }
+  .linha-tempo li b:first-child { display: block; color: var(--destaque); }
+  .exemplo td, .exemplo th { font-size: .8rem; padding: 5px 4px; }
+  .sub-rotulo { font-size: .78rem; font-weight: 600; color: var(--suave); margin: 10px 0 4px; }
+  .selecionada { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--destaque); background: var(--destaque-claro); border-radius: 6px; font-size: .88rem; }
+  .selecionada:empty, #infoCodigo:empty { display: none; }
+  .selecionada span { display: block; font-size: .72rem; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+  .selecionada b { color: var(--destaque); margin-right: 4px; }
+  footer p { margin: 2px 0; }
+  footer { margin-top: 24px; font-size: .8rem; color: var(--suave); }
+  .ativ { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: var(--bg); }
+  .ativ .topo { display: grid; grid-template-columns: 1fr 130px 30px; gap: 8px; align-items: end; }
+  .ativ select, .ativ input { background: var(--card); }
+  .ativ .opcoes { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; }
+  .ativ .opcoes .chave { margin: 4px 0; font-size: .8rem; }
+  .ativ .opcoes .chave .trilho { width: 30px; height: 18px; }
+  .ativ .opcoes .chave .trilho::after { width: 12px; height: 12px; }
+  .ativ .opcoes .chave input:checked + .trilho::after { transform: translateX(12px); }
+  .ativ .anexo-info { font-size: .78rem; color: var(--suave); margin-top: 4px; }
+  .remover { width: 30px; height: 36px; border: 1px solid var(--borda); border-radius: 8px; background: var(--card); color: var(--suave); cursor: pointer; font-size: 1rem; }
+  .remover:hover { color: var(--erro); border-color: var(--erro); }
+  .adicionar { margin-top: 10px; width: 100%; padding: 9px; border: 1px dashed var(--destaque); border-radius: 8px; background: none; color: var(--destaque); font: 600 .9rem system-ui, sans-serif; cursor: pointer; }
+  .adicionar:hover { background: var(--destaque-claro); }
+  h3.secao { font-size: .95rem; margin: 18px 0 6px; }
+  .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .resumo div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .resumo span { display: block; font-size: .72rem; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+  .resumo b { font-variant-numeric: tabular-nums; }
+  td small { display: block; color: var(--suave); font-size: .74rem; font-weight: 400; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora do Simples Nacional</h1>
+  <p class="sub">Calcula o DAS do mês e as alíquotas de CBS/IBS dentro do Simples. Roda inteira no seu navegador.</p>
+
+  <div class="grade">
+    <form class="card" id="form" autocomplete="off" onsubmit="return false">
+      <div class="linha">
+        <div>
+          <label for="competencia">Competência (mês)</label>
+          <input id="competencia" type="month" required>
+        </div>
+        <div>
+          <label for="meses">Tempo de atividade</label>
+          <select id="meses">
+            <option value="12">12 meses ou mais</option>
+            <option value="0">1º mês de atividade</option>
+            <option value="1">1 mês antes deste</option>
+            <option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option>
+            <option value="5">5 meses</option><option value="6">6 meses</option><option value="7">7 meses</option>
+            <option value="8">8 meses</option><option value="9">9 meses</option><option value="10">10 meses</option>
+            <option value="11">11 meses</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="blocoRbt">
+        <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label for="rbt12" id="rotuloRbt">Receita bruta dos últimos 12 meses (RBT12)</label><button type="button" class="ajuda" data-ajuda="rbt12" aria-label="O que é RBT12?" title="O que é RBT12?">?</button></span></div>
+        <input id="rbt12" inputmode="decimal" placeholder="360.000,00">
+        <div class="info" id="infoRbt"></div>
+      </div>
+
+      <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label for="folha12" id="rotuloFolha">Folha de salários dos últimos 12 meses <span class="dica">(só para o Fator R)</span></label><button type="button" class="ajuda" data-ajuda="fatorr" aria-label="O que é o Fator R?" title="O que é o Fator R?">?</button></span></div>
+      <input id="folha12" inputmode="decimal" placeholder="0,00">
+      <div class="info" id="infoFolha"></div>
+
+      <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label>Receitas do mês, por atividade</label><button type="button" class="ajuda" data-ajuda="atividades" aria-label="Como escolher a atividade?" title="Como escolher a atividade?">?</button></span></div>
+      <div id="linhas"></div>
+      <button type="button" class="adicionar" id="adicionar">+ Adicionar outra atividade</button>
+
+      <h3 class="secao">Situações especiais</h3>
+      <label class="chave"><input type="checkbox" id="impedido" role="switch"><span class="trilho" aria-hidden="true"></span><span>Impedido de recolher ICMS/ISS no DAS (passou do sublimite de R$ 3,6 milhões)</span></label>
+      <label class="chave" id="chavePorFora"><input type="checkbox" id="porFora" role="switch"><span class="trilho" aria-hidden="true"></span><span>Optou por recolher CBS/IBS por fora do DAS (regime regular, a partir de 2027)</span></label>
+      <div id="erroForm"></div>
+    </form>
+
+    <section class="card" id="resultado" aria-live="polite">
+      <div class="vazio">Preencha a receita do mês para ver o DAS.</div>
+    </section>
+  </div>
+
+  <nav class="conceitos" aria-label="Entenda o Simples Nacional">
+    <button type="button" class="conceito" data-ajuda="calculo"><span class="q">?</span><span><b>Como o DAS é calculado</b><small>faixa, alíquota efetiva e repartição</small></span></button>
+    <button type="button" class="conceito" data-ajuda="reforma"><span class="q">?</span><span><b>O Simples na Reforma Tributária</b><small>CBS e IBS no DAS de 2027 a 2033</small></span></button>
+  </nav>
+
+  <footer>
+    <p>Calculadora não substitui orientação contábil. Confira sempre com o PGDAS-D.</p>
+    <p>Para Nerds: <a href="https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional">calculadora oficial do Simples da Receita Federal</a> · <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular">catálogo oficial de atividades</a> · <a href="https://paulotroyano.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>.</p>
+  </footer>
+</main>
+
+<div class="fundo" id="fundo" hidden></div>
+<aside class="painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="painelTitulo" aria-hidden="true">
+  <button type="button" class="fechar" id="fecharPainel" aria-label="Fechar">×</button>
+  <div id="ajuda-rbt12" hidden>
+    <h2>Receita bruta de 12 meses (RBT12)</h2>
+    <p>É a soma do faturamento dos <b>12 meses anteriores</b> ao mês que está sendo apurado (sem contar o próprio mês). Ela define a faixa da tabela e a alíquota efetiva.</p>
+    <h3>Empresa nova</h3>
+    <ul>
+      <li><b>1º mês de atividade:</b> a calculadora usa a receita do próprio mês × 12.</li>
+      <li><b>De 1 a 11 meses:</b> informe a soma das receitas dos meses anteriores. A calculadora tira a média e multiplica por 12.</li>
+    </ul>
+    <p>Acima de R$ 4,8 milhões a empresa sai do Simples. Acima de R$ 3,6 milhões (sublimite) o ICMS e o ISS são pagos fora do DAS.</p>
+  </div>
+  <div id="ajuda-fatorr" hidden>
+    <h2>Fator R</h2>
+    <p>É a folha de salários dos últimos 12 meses dividida pela receita bruta dos mesmos 12 meses.</p>
+    <p>Entram na folha: salários, pró-labore, 13º, férias, FGTS e a CPP (INSS patronal).</p>
+    <h3>Para que serve</h3>
+    <p>Vale para os serviços da atividade <b>09</b> (por exemplo, consultoria, engenharia, tecnologia, medicina, publicidade):</p>
+    <ul>
+      <li><b>28% ou mais:</b> Anexo III, a partir de 6%.</li>
+      <li><b>Abaixo de 28%:</b> Anexo V, a partir de 15,5%.</li>
+    </ul>
+    <p>As outras atividades não usam a folha. Pode deixar o campo em branco.</p>
+  </div>
+  <div id="ajuda-atividades" hidden>
+    <h2>Atividades do Simples Nacional</h2>
+    <p>A lista é o <b>catálogo oficial da Receita Federal</b> (código cAtivSN, que vai na nota fiscal a partir de 2027). Cada atividade define o anexo da tabela.</p>
+    <p>Se a empresa tem mais de uma atividade, adicione uma linha para cada, com a receita do mês de cada uma. Todas usam a mesma RBT12.</p>
+    <h3>Opções de cada linha</h3>
+    <ul>
+      <li><b>ISS retido:</b> o cliente reteve o ISS. Ele sai do DAS.</li>
+      <li><b>ICMS-ST:</b> o ICMS já foi pago por substituição tributária. Ele sai do DAS.</li>
+      <li><b>Monofásico:</b> até 2026, tira PIS/Cofins (produtos como bebidas, remédios, autopeças). A partir de 2027, tira CBS/IBS (combustíveis).</li>
+      <li><b>Exportação:</b> tira PIS/Cofins, CBS/IBS, ICMS, ISS e IPI.</li>
+    </ul>
+  </div>
+  <div id="ajuda-calculo" hidden>
+    <h2>Como o DAS é calculado</h2>
+    <ol>
+      <li>A <b>RBT12</b> define a faixa (1ª a 6ª) do anexo.</li>
+      <li><b>Alíquota efetiva</b> = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12.</li>
+      <li>A alíquota efetiva é dividida entre os tributos pela <b>tabela de repartição</b> da faixa (IRPJ, CSLL, PIS/Cofins ou CBS, CPP, IPI, ICMS ou ISS, IBS).</li>
+      <li>O <b>ISS</b> fica limitado a 5% da receita. O que passar vai para os outros tributos, na proporção deles.</li>
+      <li>Os tributos que não incidem na receita (ISS retido, ICMS-ST, monofásico, exportação) saem da conta.</li>
+      <li><b>DAS</b> = receita do mês × alíquota que sobrou, somando todas as atividades.</li>
+    </ol>
+    <p>Fonte: LC 123/2006, art. 18 e Anexos I a V.</p>
+  </div>
+  <div id="ajuda-reforma" hidden>
+    <h2>O Simples na Reforma Tributária</h2>
+    <ul class="linha-tempo">
+      <li><b>2026</b>Nada muda no DAS. PIS/Cofins, ICMS e ISS continuam.</li>
+      <li><b>2027 e 2028</b>A CBS substitui o PIS/Cofins dentro do DAS, e o IBS entra com uma fatia pequena. A alíquota total quase não muda. A nota fiscal passa a mostrar a CBS e o IBS pagos no DAS (pCBSSN e pIBSSN).</li>
+      <li><b>2029 a 2032</b>O IBS assume 10%, 20%, 30% e 40% da parcela do ICMS/ISS. O teto do ISS cai de 5% para 4,5%, 4%, 3,5% e 3%.</li>
+      <li><b>2033</b>O ICMS e o ISS acabam. A parcela deles fica toda com o IBS.</li>
+    </ul>
+    <h3>Por dentro ou por fora?</h3>
+    <p>A partir de 2027 a empresa pode recolher a CBS/IBS <b>por fora</b>, no regime regular (LC 214/2025, art. 41). Nesse caso elas saem do DAS e são pagas com a alíquota cheia, com crédito das compras. O cliente credita o valor cheio. Dentro do DAS, o cliente só credita o que foi pago no DAS.</p>
+    <p>Para simular a CBS/IBS por fora de um item, use a <a href="https://paulotroyano.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>.</p>
+  </div>
+</aside>
+
+<script src="sn.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const brl = (n) => (n ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const pct = (n, casas = 2) => `${(n ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
+const num = (s) => { const t = String(s || '').trim().replace(/\s|R\$/g, ''); if (!t) return 0; const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/\.(?=\d{3}(\D|$))/g, '')); return Number.isFinite(n) ? n : NaN; };
+const ORDEM = ['IRPJ', 'CSLL', 'PIS', 'Cofins', 'CBS', 'CPP', 'IPI', 'ICMS', 'ISS', 'IBS'];
+const NOMES = { IRPJ: 'IRPJ', CSLL: 'CSLL', PIS: 'PIS', Cofins: 'Cofins', CBS: 'CBS', CPP: 'CPP (INSS patronal)', IPI: 'IPI', ICMS: 'ICMS', ISS: 'ISS', IBS: 'IBS' };
+let dados = null;
+let linhas = [{ atividade: '01', valor: '', issRetido: false, st: false, monofasico: false, exportacao: false }];
+
+function opcoesAtividade(sel) {
+  return dados.atividades.map((a) => `<option value="${a.codigo}" ${a.codigo === sel ? 'selected' : ''}>${a.codigo} · ${esc(a.descricao)}</option>`).join('');
+}
+
+function rotuloAnexo(a) {
+  if (!a.anexo) return 'Sem anexo: não entra no DAS';
+  let t = a.anexoFatorR ? `Anexo ${a.anexoFatorR} ou ${a.anexo}, pelo Fator R` : `Anexo ${a.anexo}`;
+  if (a.menos.length) t += `, sem ${a.menos.join(' e ')}`;
+  if (a.maisIcmsAnexoI) t += ', com o ICMS do Anexo I';
+  return t;
+}
+
+function desenharLinhas() {
+  $('linhas').innerHTML = linhas.map((l, i) => {
+    const a = dados.atividades.find((x) => x.codigo === l.atividade);
+    const chave = (campo, rotulo) => `<label class="chave"><input type="checkbox" data-i="${i}" data-campo="${campo}" role="switch" ${l[campo] ? 'checked' : ''}><span class="trilho" aria-hidden="true"></span><span>${rotulo}</span></label>`;
+    const ehServico = a && ['III', 'IV', 'V'].includes(a.anexo);
+    return `<div class="ativ">
+      <div class="topo">
+        <div><label for="at${i}">Atividade</label><select id="at${i}" data-i="${i}" data-campo="atividade">${opcoesAtividade(l.atividade)}</select></div>
+        <div><label for="val${i}">Receita do mês (R$)</label><input id="val${i}" data-i="${i}" data-campo="valor" inputmode="decimal" placeholder="10.000,00" value="${esc(l.valor)}"></div>
+        <button type="button" class="remover" data-remover="${i}" aria-label="Remover atividade" title="Remover" ${linhas.length === 1 ? 'hidden' : ''}>×</button>
+      </div>
+      <div class="anexo-info">${esc(a ? rotuloAnexo(a) : '')}</div>
+      <div class="opcoes">
+        ${ehServico ? chave('issRetido', 'ISS retido') : chave('st', 'ICMS-ST')}
+        ${chave('monofasico', 'Monofásico')}
+        ${chave('exportacao', 'Exportação')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('linhas').addEventListener('input', (e) => {
+  const el = e.target; const i = Number(el.dataset.i); if (Number.isNaN(i)) return;
+  linhas[i][el.dataset.campo] = el.type === 'checkbox' ? el.checked : el.value;
+  if (el.dataset.campo === 'atividade') { linhas[i].issRetido = false; linhas[i].st = false; desenharLinhas(); }
+  calcular();
+});
+$('linhas').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-remover]'); if (!b) return;
+  linhas.splice(Number(b.dataset.remover), 1); desenharLinhas(); calcular();
+});
+$('adicionar').addEventListener('click', () => {
+  linhas.push({ atividade: '07', valor: '', issRetido: false, st: false, monofasico: false, exportacao: false });
+  desenharLinhas(); $('at' + (linhas.length - 1)).focus(); calcular();
+});
+
+function ajustarRotulos() {
+  const m = Number($('meses').value);
+  $('blocoRbt').hidden = m === 0;
+  $('rotuloRbt').textContent = m >= 12 ? 'Receita bruta dos últimos 12 meses (RBT12)' : `Soma da receita bruta dos ${m === 1 ? 'mês anterior' : m + ' meses anteriores'}`;
+  $('rotuloFolha').innerHTML = (m === 0 ? 'Folha de salários do mês' : m >= 12 ? 'Folha de salários dos últimos 12 meses' : `Soma da folha dos ${m === 1 ? 'mês anterior' : m + ' meses anteriores'}`) + ' <span class="dica">(só para o Fator R)</span>';
+  const ano = Number(($('competencia').value || '').slice(0, 4));
+  $('chavePorFora').hidden = !(ano >= 2027);
+}
+
+function entrada() {
+  const m = Number($('meses').value);
+  return {
+    competencia: $('competencia').value,
+    meses: m,
+    rbt12: num($('rbt12').value),
+    folha12: m === 0 ? 0 : num($('folha12').value),
+    folhaMes: m === 0 ? num($('folha12').value) : 0,
+    impedidoSublimite: $('impedido').checked,
+    porFora: $('porFora').checked,
+    linhas: linhas.map((l) => ({ ...l, valor: num(l.valor) })),
+  };
+}
+
+function calcular() {
+  ajustarRotulos();
+  const e = entrada();
+  const erros = [];
+  if (Number.isNaN(e.rbt12)) erros.push('RBT12 inválida.');
+  if (Number.isNaN(e.folha12) || Number.isNaN(e.folhaMes)) erros.push('Folha inválida.');
+  if (e.linhas.some((l) => Number.isNaN(l.valor))) erros.push('Receita do mês inválida.');
+  $('erroForm').innerHTML = erros.length ? `<div class="caixa erro">${erros.join(' ')}</div>` : '';
+  if (erros.length) return;
+  const r = SN.calcular(dados, e);
+  const ctx = r.ctx;
+  $('infoRbt').textContent = ctx && ctx.proporcional ? `RBT12 proporcional (${ctx.proporcional}): ${brl(ctx.rbt12)}` : '';
+  $('infoFolha').textContent = ctx && ctx.fatorR !== null && ctx.folha12 > 0 ? `Fator R: ${pct(ctx.fatorR)} ${ctx.fatorR >= dados.fatorRMinimo ? '(28% ou mais: Anexo III)' : '(abaixo de 28%: Anexo V)'}` : '';
+  $('infoFolha').className = 'info' + ($('infoFolha').textContent ? ' ok' : '');
+  if (ctx) $('impedido').disabled = ctx.sublimite;
+  if (ctx && ctx.sublimite) $('impedido').checked = true;
+  if (r.erro) { $('resultado').innerHTML = `<div class="caixa erro">${esc(r.erro)}</div>`; return; }
+  if (!r.linhas.length) { $('resultado').innerHTML = '<div class="vazio">Preencha a receita do mês para ver o DAS.</div>'; return; }
+  mostrar(r);
+}
+
+function mostrar(r) {
+  const { ctx } = r;
+  const trib = ORDEM.filter((k) => k in r.porTributo);
+  const anexosUsados = [...new Set(r.linhas.map((l) => l.anexo).filter(Boolean))];
+  const faixaTxt = `${ctx.faixa + 1}ª faixa`;
+  let h = `<div class="total"><div class="rotulo">DAS de ${esc(mesAno(ctx.data))}</div><div class="valor">${brl(r.total)}</div>
+    <div class="rotulo">${pct(r.aliquotaMedia)} sobre a receita de ${brl(r.receita)}</div></div>`;
+  h += `<div class="resumo">
+    <div><span>RBT12</span><b>${brl(ctx.rbt12)}</b></div>
+    <div><span>Faixa</span><b>${faixaTxt}</b></div>
+    ${ctx.fatorR !== null && r.linhas.some((l) => l.at && l.at.anexoFatorR) ? `<div><span>Fator R</span><b>${pct(ctx.fatorR)}</b></div>` : ''}
+    ${anexosUsados.map((a) => `<div><span>Efetiva Anexo ${a}</span><b>${pct(r.efetivas[a], 4)}</b></div>`).join('')}
+  </div>`;
+  if (ctx.impedido) h += `<div class="caixa aviso">${ctx.sublimite ? 'RBT12 acima do sublimite de R$ 3,6 milhões:' : 'Impedido pelo sublimite:'} o ICMS e o ISS${ctx.reforma ? ' (e o IBS)' : ''} são pagos fora do DAS, pelas regras normais, e não aparecem aqui.</div>`;
+  if (ctx.porFora) h += '<div class="caixa aviso">CBS/IBS por fora: elas saem do DAS e são apuradas no regime regular, com alíquota cheia e crédito das compras. Veja na <a href="https://paulotroyano.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>.</div>';
+
+  h += `<h3 class="secao">Por atividade</h3><table><thead><tr><th>Atividade</th><th>Receita</th><th>Alíquota</th><th>DAS</th></tr></thead><tbody>`;
+  for (const l of r.linhas) {
+    h += `<tr><td>${esc(l.at ? l.at.codigo : '?')} · ${l.anexo ? `Anexo ${l.anexo}` : 'não tributável'}${l.avisos && l.avisos.length ? `<small>${l.avisos.map(esc).join(' ')}</small>` : ''}</td><td>${brl(l.valor)}</td><td>${pct(l.aliquota, 4)}</td><td>${brl(l.das)}</td></tr>`;
+  }
+  h += `</tbody><tfoot><tr><td>Total</td><td>${brl(r.receita)}</td><td>${pct(r.aliquotaMedia, 4)}</td><td>${brl(r.total)}</td></tr></tfoot></table>`;
+
+  h += `<h3 class="secao">Por tributo</h3><table><thead><tr><th>Tributo</th><th>% da receita</th><th>Valor</th></tr></thead><tbody>`;
+  for (const k of trib) h += `<tr><td>${NOMES[k]}</td><td>${pct(r.porTributo[k] / r.receita * 100, 4)}</td><td>${brl(r.porTributo[k])}</td></tr>`;
+  h += `</tbody><tfoot><tr><td>Total do DAS</td><td>${pct(r.aliquotaMedia, 4)}</td><td>${brl(r.total)}</td></tr></tfoot></table>`;
+  if (anexosUsados.includes('IV')) h += '<p class="info">Anexo IV: a CPP (20% sobre a folha) é paga fora do DAS.</p>';
+
+  if (ctx.reforma) {
+    h += `<h3 class="secao">CBS e IBS na nota fiscal</h3>
+      <p class="info">Alíquotas efetivas que vão na nota (pCBSSN e pIBSSN) e que o cliente pode creditar. São as mesmas que a calculadora oficial do Simples pede prontas.</p>
+      <table><thead><tr><th>Atividade</th><th>CBS</th><th>IBS</th></tr></thead><tbody>`;
+    for (const l of r.linhas.filter((x) => x.anexo)) h += `<tr><td>${esc(l.at.codigo)} · Anexo ${l.anexo}</td><td>${pct(l.notaCbs, 4)}<small>${brl(l.valor * l.notaCbs / 100)}</small></td><td>${pct(l.notaIbs, 4)}<small>${brl(l.valor * l.notaIbs / 100)}</small></td></tr>`;
+    h += '</tbody></table>';
+    h += `<details><summary>Alíquotas de todos os anexos para a calculadora oficial (aliquotasEfetivas)</summary>
+      <p>Cole no campo <code>aliquotasEfetivas</code> da API oficial (POST /api/calculadora/observabilidade/simples-nacional) ou use em "Configurar Anexos" do simulador da Receita.</p>
+      <pre>${esc(JSON.stringify(r.aliquotasEfetivas, null, 2))}</pre></details>`;
+    if (ctx.ano < 2033) h += `<p class="info">${ctx.ano <= 2028 ? 'Em 2027 e 2028 a CBS ocupa o lugar do PIS/Cofins e o IBS entra com uma fatia pequena.' : `Em ${ctx.ano} o IBS já ocupa ${pct(ctx.f * 100, 0)} da antiga parcela do ICMS/ISS (projeção pela LC 214/2025).`}</p>`;
+  } else {
+    h += '<p class="info">Até 2026 o DAS não tem CBS nem IBS. Mude a competência para 2027 ou depois para ver a reforma.</p>';
+  }
+  h += `<details><summary>Premissas e fontes</summary>
+    <p>Tabela usada: ${esc(ctx.tabela.rotulo)}.</p>
+    <p>Atividades: ${esc(dados.fontes.atividades)}</p>
+    <p>${esc(ctx.reforma ? dados.fontes.desde2027 : dados.fontes.ate2026)}</p>
+    ${ctx.ano >= 2029 ? `<p>${esc(dados.fontes.transicao)}</p>` : ''}
+    <p>Nas atividades "sem ICMS" ou "sem ISS" a calculadora tira só esse tributo; o IBS continua. Com ISS fora do DAS (retido, sublimite, atividade sem ISS), o teto do ISS não é aplicado e nada é repassado aos outros tributos, como na calculadora oficial ("par sem redistribuição do ISS"). Não considera ISS fixo municipal, ICMS por regime de estimativa, isenções ou reduções municipais e estaduais, nem multas e juros.</p>
+  </details>`;
+  $('resultado').innerHTML = h;
+}
+
+function mesAno(data) {
+  const [a, m] = data.split('-');
+  return new Date(Number(a), Number(m) - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
+
+// Painéis de ajuda
+let ultimoFoco = null;
+function abrirAjuda(qual) {
+  ultimoFoco = document.activeElement;
+  document.querySelectorAll('[id^="ajuda-"]').forEach((el) => { el.hidden = el.id !== 'ajuda-' + qual; });
+  document.querySelectorAll('#painel h2').forEach((h) => h.removeAttribute('id'));
+  $('ajuda-' + qual).querySelector('h2').id = 'painelTitulo';
+  $('painel').classList.add('aberto');
+  $('painel').setAttribute('aria-hidden', 'false');
+  $('fundo').hidden = false;
+  $('fecharPainel').focus();
+}
+function fecharAjuda() {
+  $('painel').classList.remove('aberto');
+  $('painel').setAttribute('aria-hidden', 'true');
+  $('fundo').hidden = true;
+  if (ultimoFoco) ultimoFoco.focus();
+}
+document.querySelectorAll('.ajuda, .conceito').forEach((b) => b.addEventListener('click', () => abrirAjuda(b.dataset.ajuda)));
+$('fecharPainel').addEventListener('click', fecharAjuda);
+$('fundo').addEventListener('click', fecharAjuda);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('painel').classList.contains('aberto')) fecharAjuda(); });
+
+['competencia', 'meses', 'rbt12', 'folha12', 'impedido', 'porFora'].forEach((id) => $(id).addEventListener('input', calcular));
+
+(async () => {
+  const d = new Date();
+  $('competencia').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  try {
+    dados = await fetch('dados/simples-nacional.json').then((r) => r.json());
+  } catch (e) {
+    $('resultado').innerHTML = '<div class="caixa erro">Não foi possível carregar as tabelas.</div>';
+    return;
+  }
+  desenharLinhas();
+  calcular();
+})();
+</script>
+</body>
+</html>

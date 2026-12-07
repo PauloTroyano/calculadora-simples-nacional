@@ -1,0 +1,853 @@
+{
+ "fontes": {
+  "atividades": "Catálogo oficial de atividades do Simples Nacional (cAtivSN, NT 2026.005), tabela ATIVIDADE_SIMPLES_NACIONAL das migrações V0049 e V0068 de github.com/ReceitaFederal/calculadora-rtc-regime-regular (MIT).",
+  "ate2026": "LC 123/2006, Anexos I a V, com a redação da LC 155/2016 (vigente desde 2018): faixas de receita bruta em 12 meses (RBT12), alíquota nominal, parcela a deduzir e percentual de repartição dos tributos. Conferido em 18/11/2026 com https://www.lefisc.com.br/sn/anexos2018/ e https://contaazul.com/blog/tabela-simples-nacional-completa/.",
+  "desde2027": "LC 123/2006 com a redação da LC 214/2025 e da LC 227/2026 (Anexos I a V a partir de 2027: CBS no lugar de PIS/Cofins, IBS 0,1 ponto na transição). Conferido em 07/12/2026 com mentorfiscal.com.br/tabelas-simples-nacional-2027-2028/ e conntador.com.br (novas alíquotas e partilha). As somas de cada faixa fecham 100%.",
+  "transicao": "De 2029 a 2032 o IBS assume 10%, 20%, 30% e 40% da parcela do ICMS/ISS e a CBS fica com toda a antiga parcela de PIS/Cofins; em 2033 o ICMS/ISS acaba. O teto do ISS dentro do DAS cai junto: 5% (2027-2028), 4,5%, 4%, 3,5% e 3% (2029-2032). Conferido em salazarcontabilidade.com.br e conntador.com.br (EC 132/2023, ADCT arts. 127 a 129)."
+ },
+ "limites": [
+  180000,
+  360000,
+  720000,
+  1800000,
+  3600000,
+  4800000
+ ],
+ "sublimite": 3600000,
+ "fatorRMinimo": 28,
+ "issMaximo": 5,
+ "transicaoIbs": {
+  "2029": 0.1,
+  "2030": 0.2,
+  "2031": 0.3,
+  "2032": 0.4,
+  "2033": 1
+ },
+ "tabelas": [
+  {
+   "id": "2018",
+   "inicio": null,
+   "fim": "2026-12-31",
+   "rotulo": "LC 123 com a LC 155/2016 (até 2026)",
+   "anexos": {
+    "I": {
+     "nome": "Anexo I · Comércio",
+     "nominal": [
+      4,
+      7.3,
+      9.5,
+      10.7,
+      14.3,
+      19
+     ],
+     "deduzir": [
+      0,
+      5940,
+      13860,
+      22500,
+      87300,
+      378000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 12.74,
+       "PIS": 2.76,
+       "CPP": 41.5,
+       "ICMS": 34
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 12.74,
+       "PIS": 2.76,
+       "CPP": 41.5,
+       "ICMS": 34
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 12.74,
+       "PIS": 2.76,
+       "CPP": 42,
+       "ICMS": 33.5
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 12.74,
+       "PIS": 2.76,
+       "CPP": 42,
+       "ICMS": 33.5
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 12.74,
+       "PIS": 2.76,
+       "CPP": 42,
+       "ICMS": 33.5
+      },
+      {
+       "IRPJ": 13.5,
+       "CSLL": 10,
+       "Cofins": 28.27,
+       "PIS": 6.13,
+       "CPP": 42.1
+      }
+     ]
+    },
+    "II": {
+     "nome": "Anexo II · Indústria",
+     "nominal": [
+      4.5,
+      7.8,
+      10,
+      11.2,
+      14.7,
+      30
+     ],
+     "deduzir": [
+      0,
+      5940,
+      13860,
+      22500,
+      85500,
+      720000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 11.51,
+       "PIS": 2.49,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 11.51,
+       "PIS": 2.49,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 11.51,
+       "PIS": 2.49,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 11.51,
+       "PIS": 2.49,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "Cofins": 11.51,
+       "PIS": 2.49,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32
+      },
+      {
+       "IRPJ": 8.5,
+       "CSLL": 7.5,
+       "Cofins": 20.96,
+       "PIS": 4.54,
+       "CPP": 23.5,
+       "IPI": 35
+      }
+     ]
+    },
+    "III": {
+     "nome": "Anexo III · Serviços e locação de bens móveis",
+     "nominal": [
+      6,
+      11.2,
+      13.5,
+      16,
+      21,
+      33
+     ],
+     "deduzir": [
+      0,
+      9360,
+      17640,
+      35640,
+      125640,
+      648000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "Cofins": 12.82,
+       "PIS": 2.78,
+       "CPP": 43.4,
+       "ISS": 33.5
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "Cofins": 14.05,
+       "PIS": 3.05,
+       "CPP": 43.4,
+       "ISS": 32
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "Cofins": 13.64,
+       "PIS": 2.96,
+       "CPP": 43.4,
+       "ISS": 32.5
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "Cofins": 13.64,
+       "PIS": 2.96,
+       "CPP": 43.4,
+       "ISS": 32.5
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "Cofins": 12.82,
+       "PIS": 2.78,
+       "CPP": 43.4,
+       "ISS": 33.5
+      },
+      {
+       "IRPJ": 35,
+       "CSLL": 15,
+       "Cofins": 16.03,
+       "PIS": 3.47,
+       "CPP": 30.5
+      }
+     ]
+    },
+    "IV": {
+     "nome": "Anexo IV · Serviços (CPP fora do DAS)",
+     "nominal": [
+      4.5,
+      9,
+      10.2,
+      14,
+      22,
+      33
+     ],
+     "deduzir": [
+      0,
+      8100,
+      12420,
+      39780,
+      183780,
+      828000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 18.8,
+       "CSLL": 15.2,
+       "Cofins": 17.67,
+       "PIS": 3.83,
+       "ISS": 44.5
+      },
+      {
+       "IRPJ": 19.8,
+       "CSLL": 15.2,
+       "Cofins": 20.55,
+       "PIS": 4.45,
+       "ISS": 40
+      },
+      {
+       "IRPJ": 20.8,
+       "CSLL": 15.2,
+       "Cofins": 19.73,
+       "PIS": 4.27,
+       "ISS": 40
+      },
+      {
+       "IRPJ": 17.8,
+       "CSLL": 19.2,
+       "Cofins": 18.9,
+       "PIS": 4.1,
+       "ISS": 40
+      },
+      {
+       "IRPJ": 18.8,
+       "CSLL": 19.2,
+       "Cofins": 18.08,
+       "PIS": 3.92,
+       "ISS": 40
+      },
+      {
+       "IRPJ": 53.5,
+       "CSLL": 21.5,
+       "Cofins": 20.55,
+       "PIS": 4.45
+      }
+     ]
+    },
+    "V": {
+     "nome": "Anexo V · Serviços sujeitos ao Fator R",
+     "nominal": [
+      15.5,
+      18,
+      19.5,
+      20.5,
+      23,
+      30.5
+     ],
+     "deduzir": [
+      0,
+      4500,
+      9900,
+      17100,
+      62100,
+      540000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 25,
+       "CSLL": 15,
+       "Cofins": 14.1,
+       "PIS": 3.05,
+       "CPP": 28.85,
+       "ISS": 14
+      },
+      {
+       "IRPJ": 23,
+       "CSLL": 15,
+       "Cofins": 14.1,
+       "PIS": 3.05,
+       "CPP": 27.85,
+       "ISS": 17
+      },
+      {
+       "IRPJ": 24,
+       "CSLL": 15,
+       "Cofins": 14.92,
+       "PIS": 3.23,
+       "CPP": 23.85,
+       "ISS": 19
+      },
+      {
+       "IRPJ": 21,
+       "CSLL": 15,
+       "Cofins": 15.74,
+       "PIS": 3.41,
+       "CPP": 23.85,
+       "ISS": 21
+      },
+      {
+       "IRPJ": 23,
+       "CSLL": 12.5,
+       "Cofins": 14.1,
+       "PIS": 3.05,
+       "CPP": 23.85,
+       "ISS": 23.5
+      },
+      {
+       "IRPJ": 35,
+       "CSLL": 15.5,
+       "Cofins": 16.44,
+       "PIS": 3.56,
+       "CPP": 29.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "2027",
+   "inicio": "2027-01-01",
+   "fim": null,
+   "rotulo": "LC 123 com a LC 214/2025 (a partir de 2027)",
+   "anexos": {
+    "I": {
+     "nome": "Anexo I · Comércio",
+     "nominal": [
+      4,
+      7.3,
+      9.5,
+      10.7,
+      14.3,
+      18.9
+     ],
+     "deduzir": [
+      0,
+      5940,
+      13860,
+      22500,
+      87300,
+      378000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 15.33,
+       "CPP": 41.5,
+       "ICMS": 34,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 15.33,
+       "CPP": 41.5,
+       "ICMS": 34,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 15.33,
+       "CPP": 42,
+       "ICMS": 33.5,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 15.33,
+       "CPP": 42,
+       "ICMS": 33.5,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 15.33,
+       "CPP": 42,
+       "ICMS": 33.5,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 13.58,
+       "CSLL": 10.06,
+       "CBS": 34.02,
+       "CPP": 42.34
+      }
+     ]
+    },
+    "II": {
+     "nome": "Anexo II · Indústria",
+     "nominal": [
+      4.5,
+      7.8,
+      10,
+      11.2,
+      14.7,
+      29.9
+     ],
+     "deduzir": [
+      0,
+      5940,
+      13860,
+      22500,
+      85500,
+      720000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 13.85,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32,
+       "IBS": 0.15
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 13.85,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32,
+       "IBS": 0.15
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 13.85,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32,
+       "IBS": 0.15
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 13.85,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32,
+       "IBS": 0.15
+      },
+      {
+       "IRPJ": 5.5,
+       "CSLL": 3.5,
+       "CBS": 13.85,
+       "CPP": 37.5,
+       "IPI": 7.5,
+       "ICMS": 32,
+       "IBS": 0.15
+      },
+      {
+       "IRPJ": 8.53,
+       "CSLL": 7.53,
+       "CBS": 25.22,
+       "CPP": 23.59,
+       "IPI": 35.13
+      }
+     ]
+    },
+    "III": {
+     "nome": "Anexo III · Serviços e locação de bens móveis",
+     "nominal": [
+      6,
+      11.2,
+      13.5,
+      16,
+      21,
+      32.9
+     ],
+     "deduzir": [
+      0,
+      9360,
+      17640,
+      35640,
+      125640,
+      648000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "CBS": 15.43,
+       "CPP": 43.4,
+       "ISS": 33.5,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "CBS": 16.91,
+       "CPP": 43.4,
+       "ISS": 32,
+       "IBS": 0.19
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "CBS": 16.41,
+       "CPP": 43.4,
+       "ISS": 32.5,
+       "IBS": 0.19
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "CBS": 16.41,
+       "CPP": 43.4,
+       "ISS": 32.5,
+       "IBS": 0.19
+      },
+      {
+       "IRPJ": 4,
+       "CSLL": 3.5,
+       "CBS": 15.43,
+       "CPP": 43.4,
+       "ISS": 33.5,
+       "IBS": 0.17
+      },
+      {
+       "IRPJ": 35.09,
+       "CSLL": 15.04,
+       "CBS": 19.29,
+       "CPP": 30.58
+      }
+     ]
+    },
+    "IV": {
+     "nome": "Anexo IV · Serviços (CPP fora do DAS)",
+     "nominal": [
+      4.5,
+      9,
+      10.2,
+      14,
+      22,
+      32.9
+     ],
+     "deduzir": [
+      0,
+      8100,
+      12420,
+      39780,
+      183780,
+      828000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 18.8,
+       "CSLL": 15.2,
+       "CBS": 21.26,
+       "ISS": 44.5,
+       "IBS": 0.24
+      },
+      {
+       "IRPJ": 19.8,
+       "CSLL": 15.2,
+       "CBS": 24.73,
+       "ISS": 40,
+       "IBS": 0.27
+      },
+      {
+       "IRPJ": 20.8,
+       "CSLL": 15.2,
+       "CBS": 23.74,
+       "ISS": 40,
+       "IBS": 0.26
+      },
+      {
+       "IRPJ": 17.8,
+       "CSLL": 19.2,
+       "CBS": 22.75,
+       "ISS": 40,
+       "IBS": 0.25
+      },
+      {
+       "IRPJ": 18.8,
+       "CSLL": 19.2,
+       "CBS": 21.76,
+       "ISS": 40,
+       "IBS": 0.24
+      },
+      {
+       "IRPJ": 53.71,
+       "CSLL": 21.59,
+       "CBS": 24.7
+      }
+     ]
+    },
+    "V": {
+     "nome": "Anexo V · Serviços sujeitos ao Fator R",
+     "nominal": [
+      15.5,
+      18,
+      19.5,
+      20.5,
+      23,
+      30.4
+     ],
+     "deduzir": [
+      0,
+      4500,
+      9900,
+      17100,
+      62100,
+      540000
+     ],
+     "reparticao": [
+      {
+       "IRPJ": 25,
+       "CSLL": 15,
+       "CBS": 16.96,
+       "CPP": 28.85,
+       "ISS": 14,
+       "IBS": 0.19
+      },
+      {
+       "IRPJ": 23,
+       "CSLL": 15,
+       "CBS": 16.96,
+       "CPP": 27.85,
+       "ISS": 17,
+       "IBS": 0.19
+      },
+      {
+       "IRPJ": 24,
+       "CSLL": 15,
+       "CBS": 17.95,
+       "CPP": 23.85,
+       "ISS": 19,
+       "IBS": 0.2
+      },
+      {
+       "IRPJ": 21,
+       "CSLL": 15,
+       "CBS": 18.94,
+       "CPP": 23.85,
+       "ISS": 21,
+       "IBS": 0.21
+      },
+      {
+       "IRPJ": 23,
+       "CSLL": 12.5,
+       "CBS": 16.96,
+       "CPP": 23.85,
+       "ISS": 23.5,
+       "IBS": 0.19
+      },
+      {
+       "IRPJ": 35.1,
+       "CSLL": 15.54,
+       "CBS": 19.78,
+       "CPP": 29.58
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "atividades": [
+  {
+   "codigo": "01",
+   "descricao": "Revenda de mercadorias, venda de mercadorias industrializadas pelo contribuinte",
+   "anexo": "I",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "02",
+   "descricao": "Operações com os demais bens materiais, sem incidência de ICMS",
+   "anexo": "I",
+   "anexoFatorR": null,
+   "menos": [
+    "ICMS"
+   ],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "03",
+   "descricao": "Venda de mercadorias industrializadas pelo contribuinte, com industrialização incentivada na Zona Franca de Manaus",
+   "anexo": "II",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "04",
+   "descricao": "Operações com os demais bens materiais, com industrialização incentivada na Zona Franca de Manaus, sem incidência de ICMS",
+   "anexo": "II",
+   "anexoFatorR": null,
+   "menos": [
+    "ICMS"
+   ],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "05",
+   "descricao": "Prestação de serviços de transporte intermunicipal e interestadual de carga ou de passageiros (art. 17, VI, da LC 123)",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [
+    "ISS"
+   ],
+   "maisIcmsAnexoI": true
+  },
+  {
+   "codigo": "06",
+   "descricao": "Prestação de serviços de comunicação",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [
+    "ISS"
+   ],
+   "maisIcmsAnexoI": true
+  },
+  {
+   "codigo": "07",
+   "descricao": "Prestação de serviços, cessão de direitos, de uso ou de espaço com incidência do ISS, tributados exclusivamente pelo Anexo III",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "08",
+   "descricao": "Prestação de serviços contábeis autorizados a pagar o ISS em valor fixo em guia do Município",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [
+    "ISS"
+   ],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "09",
+   "descricao": "Prestação de serviços sujeitos ao Fator \"R\"",
+   "anexo": "V",
+   "anexoFatorR": "III",
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "10",
+   "descricao": "Transporte municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros (subitem 16.01 da LC 116/2003)",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "11",
+   "descricao": "Locação de bens móveis e operações com serviços, bens imateriais e direitos, inclusive com bens imóveis, sem incidência de ISS",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [
+    "ISS"
+   ],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "12",
+   "descricao": "Construção civil (subitens 7.02 e 7.05 da LC 116/2003) apurada pelo Anexo III",
+   "anexo": "III",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "13",
+   "descricao": "Construção civil (subitens 7.02 e 7.05 da LC 116/2003) apurada pelo Anexo IV",
+   "anexo": "IV",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "14",
+   "descricao": "Prestação de serviços do Anexo IV (§ 5º-C do art. 18 da LC 123)",
+   "anexo": "IV",
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  },
+  {
+   "codigo": "90",
+   "descricao": "Operações não tributáveis",
+   "anexo": null,
+   "anexoFatorR": null,
+   "menos": [],
+   "maisIcmsAnexoI": false
+  }
+ ]
+}
