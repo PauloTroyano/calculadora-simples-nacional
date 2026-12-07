@@ -196,10 +196,7 @@
 
       <div id="blocoRbt">
         <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label for="rbt12" id="rotuloRbt">Receita bruta dos últimos 12 meses (RBT12)</label><button type="button" class="ajuda" data-ajuda="rbt12" aria-label="O que é RBT12?" title="O que é RBT12?">?</button></span></div>
-        <select id="faixaRbt" aria-label="Faixa de receita bruta">
-          <option value="">Escolha a faixa (ou digite o valor exato abaixo)</option>
-        </select>
-        <input id="rbt12" inputmode="decimal" placeholder="valor exato, ex.: 360.000,00" style="margin-top:6px">
+        <input id="rbt12" inputmode="decimal" placeholder="360.000,00">
         <div class="info" id="infoRbt"></div>
       </div>
 
@@ -246,8 +243,8 @@
       <li><b>De 1 a 11 meses:</b> informe a soma das receitas dos meses anteriores. A calculadora tira a média e multiplica por 12.</li>
     </ul>
     <p>Acima de R$ 4,8 milhões a empresa sai do Simples. Acima de R$ 3,6 milhões (sublimite) o ICMS e o ISS são pagos fora do DAS.</p>
-    <h3>Escolher pela faixa</h3>
-    <p>Se não souber o valor exato, escolha a faixa no campo de cima. A calculadora preenche o <b>teto da faixa</b>, que dá a maior alíquota efetiva dela. Depois troque pelo valor exato se souber: a efetiva depende do valor, não só da faixa.</p>
+    <h3>As 6 faixas</h3>
+    <p>A RBT12 define a faixa da tabela. Mas o percentual que você paga não é fixo por faixa: dentro de cada faixa, <b>o valor exato da RBT12 muda a alíquota efetiva</b>, por causa da parcela a deduzir. Por isso informe o valor exato.</p>
     <div id="tabelaFaixas"></div>
   </div>
   <div id="ajuda-fatorr" hidden>
@@ -408,7 +405,7 @@ function calcular() {
   if (erros.length) return;
   const r = SN.calcular(dados, e);
   const ctx = r.ctx;
-  $('infoRbt').textContent = ctx && ctx.proporcional ? `RBT12 proporcional (${ctx.proporcional}): ${brl(ctx.rbt12)}` : (ctx && ctx.faixa >= 0 && ctx.rbt12 > 0 ? `${ctx.faixa + 1}ª faixa (${faixaTexto(ctx.faixa)})` : '');
+  $('infoRbt').textContent = ctx && ctx.proporcional ? `RBT12 proporcional (${ctx.proporcional}): ${brl(ctx.rbt12)}` : (ctx && ctx.faixa >= 0 && ctx.rbt12 > 0 ? `${ctx.faixa + 1}ª faixa (${faixaTexto(ctx.faixa)}). O valor exato muda a alíquota efetiva dentro da faixa.` : '');
   $('infoFolha').textContent = ctx && ctx.fatorR !== null && ctx.folha12 > 0 ? `Fator R: ${pct(ctx.fatorR)} ${ctx.fatorR >= dados.fatorRMinimo ? '(28% ou mais: Anexo III)' : '(abaixo de 28%: Anexo V)'}` : '';
   $('infoFolha').className = 'info' + ($('infoFolha').textContent ? ' ok' : '');
   if (ctx) $('impedido').disabled = ctx.sublimite;
@@ -504,24 +501,11 @@ function desenharAjudaFaixas() {
   const rot = `Tabela: ${tab.rotulo}. Mude a competência para ver outro período.`;
   $('tabelaFatorR').innerHTML = ['III', 'V'].map((a) => `<p class="sub-rotulo">${a === 'III' ? 'Anexo III · Fator R de 28% ou mais' : 'Anexo V · Fator R abaixo de 28%'}</p>${cab}${linhasAnexo(tab.anexos[a])}</tbody></table>`).join('');
   $('tabelaFatorRNota').textContent = rot;
-  $('tabelaFaixas').innerHTML = `<table class="exemplo"><thead><tr><th>Faixa</th><th>RBT12</th></tr></thead><tbody>${dados.limites.map((l, i) => `<tr><td>${i + 1}ª</td><td>${faixaTexto(i)}</td></tr>`).join('')}</tbody></table><p class="info">${esc(rot)}</p>`;
+  $('tabelaFaixas').innerHTML = `<table class="exemplo"><thead><tr><th>Faixa</th><th>RBT12</th></tr></thead><tbody>${dados.limites.map((l, i) => `<tr><td>${i + 1}ª</td><td>${faixaTexto(i)}</td></tr>`).join('')}</tbody></table>
+    <p><b>Exemplo no Anexo III, 2ª faixa</b> (nominal ${pct(tab.anexos.III.nominal[1])}, dedução ${brl0(tab.anexos.III.deduzir[1])}): RBT12 de R$ 200.000 dá efetiva de ${pct(efetiva(tab.anexos.III, 1, 200000))}; RBT12 de R$ 360.000 dá ${pct(efetiva(tab.anexos.III, 1, 360000))}. Mesma faixa, percentuais diferentes.</p>
+    <p>Os percentuais de todos os anexos estão em "Como o DAS é calculado", no fim da página.</p><p class="info">${esc(rot)}</p>`;
   $('tabelaAnexo').innerHTML = `${cab}${linhasAnexo(tab.anexos[$('anexoAjuda').value])}</tbody></table><p class="info">${esc(tab.anexos[$('anexoAjuda').value].nome)}. ${esc(rot)}</p>`;
 }
-function preencherComboFaixas() {
-  $('faixaRbt').innerHTML = '<option value="">Escolha a faixa (ou digite o valor exato abaixo)</option>' +
-    dados.limites.map((l, i) => `<option value="${i}">${i + 1}ª faixa · ${faixaTexto(i)}</option>`).join('');
-}
-function sincronizarCombo() {
-  const v = num($('rbt12').value);
-  const i = v > 0 ? dados.limites.findIndex((l) => v <= l) : -1;
-  $('faixaRbt').value = i >= 0 ? String(i) : '';
-}
-$('faixaRbt').addEventListener('change', () => {
-  const i = $('faixaRbt').value; if (i === '') return;
-  $('rbt12').value = dados.limites[Number(i)].toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-  calcular();
-});
-$('rbt12').addEventListener('input', sincronizarCombo);
 $('anexoAjuda').addEventListener('change', desenharAjudaFaixas);
 $('competencia').addEventListener('input', desenharAjudaFaixas);
 
@@ -564,7 +548,6 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('paine
     $('resultado').innerHTML = '<div class="caixa erro">Não foi possível carregar as tabelas.</div>';
     return;
   }
-  preencherComboFaixas();
   desenharLinhas();
   desenharAjudaFaixas();
   calcular();
