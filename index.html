@@ -411,7 +411,8 @@ function mostrar(r) {
     ${ctx.fatorR !== null && r.linhas.some((l) => l.at && l.at.anexoFatorR) ? `<div><span>Fator R</span><b>${pct(ctx.fatorR)}</b></div>` : ''}
     ${anexosUsados.map((a) => `<div><span>Efetiva Anexo ${a}</span><b>${pct(r.efetivas[a], 4)}</b></div>`).join('')}
   </div>`;
-  if (ctx.impedido) h += `<div class="caixa aviso">${ctx.sublimite ? 'RBT12 acima do sublimite de R$ 3,6 milhões:' : 'Impedido pelo sublimite:'} o ICMS e o ISS${ctx.reforma ? ' (e o IBS)' : ''} são pagos fora do DAS, pelas regras normais, e não aparecem aqui.</div>`;
+  h += avisoAno(ctx);
+  if (ctx.impedido) h +=`<div class="caixa aviso">${ctx.sublimite ? 'RBT12 acima do sublimite de R$ 3,6 milhões:' : 'Impedido pelo sublimite:'} o ICMS e o ISS${ctx.reforma ? ' (e o IBS)' : ''} são pagos fora do DAS, pelas regras normais, e não aparecem aqui.</div>`;
   if (ctx.porFora) h += '<div class="caixa aviso">CBS/IBS por fora: elas saem do DAS e são apuradas no regime regular, com alíquota cheia e crédito das compras. Veja na <a href="https://paulotroyano.github.io/calculadora-cbs-ibs/">Calculadora CBS/IBS</a>.</div>';
 
   h += `<h3 class="secao">Por atividade</h3><table><thead><tr><th>Atividade</th><th>Receita</th><th>Alíquota</th><th>DAS</th></tr></thead><tbody>`;
@@ -446,6 +447,17 @@ function mostrar(r) {
     <p>Nas atividades "sem ICMS" ou "sem ISS" a calculadora tira só esse tributo; o IBS continua. Com ISS fora do DAS (retido, sublimite, atividade sem ISS), o teto do ISS não é aplicado e nada é repassado aos outros tributos, como na calculadora oficial ("par sem redistribuição do ISS"). Não considera ISS fixo municipal, ICMS por regime de estimativa, isenções ou reduções municipais e estaduais, nem multas e juros.</p>
   </details>`;
   $('resultado').innerHTML = h;
+}
+
+// Aviso conforme o ano da competência: ano de teste, cobrança real e o que vale na nota.
+function avisoAno(ctx) {
+  const simulacao = 'Esta calculadora é uma simulação para estimar e conferir, não é base legal da nota. Na dúvida, siga o seu contador.';
+  if (ctx.ano < 2026) return `<div class="caixa aviso">${simulacao}</div>`;
+  if (ctx.ano === 2026) return `<div class="caixa aviso"><b>2026 é o ano de teste da reforma.</b> No regime regular, a CBS de 0,9% e o IBS de 0,1% vão destacados na nota só para informação e compensação, sem pagamento efetivo se as obrigações forem cumpridas. Empresas do Simples Nacional estão dispensadas desse destaque em 2026, e o DAS segue as regras atuais. ${simulacao}</div>`;
+  const fontes = ctx.ano >= 2029
+    ? `As tabelas do Simples de 2027 em diante vêm de fontes não oficiais, e ${ctx.ano >= 2033 ? 'os anos a partir de 2029' : 'os anos de 2029 a 2032'} são projeção.`
+    : 'As tabelas do Simples de 2027 em diante vêm de fontes não oficiais.';
+  return `<div class="caixa aviso"><b>A partir de 2027 a CBS e o IBS são cobrados de verdade.</b> Na nota fiscal, vale o valor que o seu sistema emissor ou ERP calcula com as alíquotas vigentes. ${fontes} ${simulacao}</div>`;
 }
 
 function mesAno(data) {
