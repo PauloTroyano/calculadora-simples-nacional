@@ -45,6 +45,14 @@ A saída traz a linha `aliquotasEfetivas` no formato da
 Não considera ISS fixo municipal, benefícios estaduais e municipais, ICMS por estimativa, multas e juros.
 Nas atividades "sem ICMS"/"sem ISS" tira só esse tributo (o IBS continua).
 
+## Atualização diária
+
+O workflow `.github/workflows/atualizar-tabelas.yml` roda todo dia às 04:43 de Brasília (o GitHub costuma atrasar algumas horas)
+e pode ser disparado à mão em Actions. Ele baixa a calculadora oficial, monta o banco a partir dos scripts Flyway com o SQLite
+(`ferramentas/atualizar.py`), atualiza o catálogo de atividades e `dados/meta.json`, roda os testes e publica.
+Se o catálogo oficial trouxer uma regra de anexo desconhecida ou os testes falharem, nada é publicado e o workflow falha.
+As tabelas dos Anexos (LC 123) não estão no repositório oficial e continuam sendo mantidas à mão.
+
 ## Testes
 
 ```

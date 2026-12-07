@@ -228,6 +228,7 @@
     <p>Calculadora não substitui orientação contábil.</p>
     <p>Para Nerds: <a href="https://github.com/ReceitaFederal">códigos abertos da Receita Federal</a>.</p>
     <p>Quer ser mais direto: <a href="https://paulotroyano.github.io/calculadora-cbs-ibs/">Calculadora Simplificada IBS/CBS</a></p>
+    <p id="atualizacao"></p>
   </footer>
 </main>
 
@@ -543,7 +544,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('paine
   const d = new Date();
   $('competencia').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   try {
-    dados = await fetch('dados/simples-nacional.json').then((r) => r.json());
+    dados = await fetch('dados/simples-nacional.json', { cache: 'no-cache' }).then((r) => r.json());
+    fetch('dados/meta.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => {
+      if (!m) return;
+      const br = (d) => d.split('-').reverse().join('/');
+      $('atualizacao').textContent = `Tabelas oficiais verificadas em ${br(m.ultimaVerificacao)}${m.horaVerificacao ? ` às ${m.horaVerificacao}` : ''} (base da Receita ${m.versaoBase}).`;
+    }).catch(() => {});
   } catch (e) {
     $('resultado').innerHTML = '<div class="caixa erro">Não foi possível carregar as tabelas.</div>';
     return;

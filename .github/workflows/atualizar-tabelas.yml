@@ -1,0 +1,60 @@
+name: Atualizar tabelas da Receita
+
+on:
+  schedule:
+    # Todo dia às 04:43 de Brasília (07:43 UTC). O GitHub costuma atrasar o início em algumas horas.
+    - cron: '43 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: atualizar-tabelas
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Baixar a calculadora oficial da Receita
+        run: git clone --depth 1 https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git "$RUNNER_TEMP/oficial"
+
+      - name: Atualizar o catálogo de atividades
+        run: python3 ferramentas/atualizar.py "$RUNNER_TEMP/oficial"
+
+      - name: Conferir os cálculos
+        run: |
+          if ! node ferramentas/testar.js; then
+            echo "::error::Os testes falharam com os dados novos. As tabelas antigas foram mantidas."
+            git checkout -- dados
+            exit 1
+          fi
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- dados)" ]; then
+            echo "Nada para publicar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados
+          git commit -m "Atualização automática das tabelas da Receita ($(TZ=America/Sao_Paulo date +%d/%m/%Y))"
+          git push
+          # Garante que o GitHub Pages publique o commit feito pelo workflow
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Não consegui pedir a publicação; ela sai no próximo push."

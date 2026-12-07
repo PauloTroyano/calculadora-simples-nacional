@@ -755,7 +755,7 @@
   },
   {
    "codigo": "05",
-   "descricao": "Prestação de serviços de transporte intermunicipal e interestadual de carga ou de passageiros (art. 17, VI, da LC 123)",
+   "descricao": "Prestação de serviços de transporte intermunicipal e interestadual de carga ou de passageiros autorizados no inciso VI do art. 17 da LC 123",
    "anexo": "III",
    "anexoFatorR": null,
    "menos": [
@@ -793,7 +793,7 @@
   },
   {
    "codigo": "09",
-   "descricao": "Prestação de serviços sujeitos ao Fator \"R\"",
+   "descricao": "Prestação de serviços — Sujeitos ao Fator \"R\"",
    "anexo": "V",
    "anexoFatorR": "III",
    "menos": [],
@@ -801,7 +801,7 @@
   },
   {
    "codigo": "10",
-   "descricao": "Transporte municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros (subitem 16.01 da LC 116/2003)",
+   "descricao": "Prestação de serviços de transporte municipal rodoviário, metroviário, ferroviário e aquaviário de passageiros relacionados no subitem 16.01 da lista anexa à LC 116/2003",
    "anexo": "III",
    "anexoFatorR": null,
    "menos": [],
@@ -819,7 +819,7 @@
   },
   {
    "codigo": "12",
-   "descricao": "Construção civil (subitens 7.02 e 7.05 da LC 116/2003) apurada pelo Anexo III",
+   "descricao": "Prestação de serviços da área da construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003",
    "anexo": "III",
    "anexoFatorR": null,
    "menos": [],
@@ -827,7 +827,7 @@
   },
   {
    "codigo": "13",
-   "descricao": "Construção civil (subitens 7.02 e 7.05 da LC 116/2003) apurada pelo Anexo IV",
+   "descricao": "Prestação de serviços da área da construção civil relacionados nos subitens 7.02 e 7.05 da lista anexa à LC 116/2003",
    "anexo": "IV",
    "anexoFatorR": null,
    "menos": [],
@@ -835,7 +835,7 @@
   },
   {
    "codigo": "14",
-   "descricao": "Prestação de serviços do Anexo IV (§ 5º-C do art. 18 da LC 123)",
+   "descricao": "Prestação de serviços",
    "anexo": "IV",
    "anexoFatorR": null,
    "menos": [],
@@ -843,7 +843,7 @@
   },
   {
    "codigo": "90",
-   "descricao": "Operações não tributáveis",
+   "descricao": "Operações não Tributáveis",
    "anexo": null,
    "anexoFatorR": null,
    "menos": [],
