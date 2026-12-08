@@ -197,12 +197,12 @@
       <div id="blocoRbt">
         <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label for="rbt12" id="rotuloRbt">Receita bruta dos últimos 12 meses (RBT12)</label><button type="button" class="ajuda" data-ajuda="rbt12" aria-label="O que é RBT12?" title="O que é RBT12?">?</button></span></div>
         <input id="rbt12" inputmode="decimal" placeholder="360.000,00">
-        <div class="info" id="infoRbt"></div>
+        <div class="selecionada" id="infoRbt"></div>
       </div>
 
       <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label for="folha12" id="rotuloFolha">Folha de salários dos últimos 12 meses <span class="dica">(só para o Fator R)</span></label><button type="button" class="ajuda" data-ajuda="fatorr" aria-label="O que é o Fator R?" title="O que é o Fator R?">?</button></span></div>
       <input id="folha12" inputmode="decimal" placeholder="0,00">
-      <div class="info" id="infoFolha"></div>
+      <div class="selecionada" id="infoFolha"></div>
 
       <div class="rotulo-ajuda rotulo-codigo"><span class="rotulo-ajuda"><label>Receitas do mês, por atividade</label><button type="button" class="ajuda" data-ajuda="atividades" aria-label="Como escolher a atividade?" title="Como escolher a atividade?">?</button></span></div>
       <div id="linhas"></div>
@@ -406,9 +406,22 @@ function calcular() {
   if (erros.length) return;
   const r = SN.calcular(dados, e);
   const ctx = r.ctx;
-  $('infoRbt').textContent = ctx && ctx.proporcional ? `RBT12 proporcional (${ctx.proporcional}): ${brl(ctx.rbt12)}` : (ctx && ctx.faixa >= 0 && ctx.rbt12 > 0 ? `${ctx.faixa + 1}ª faixa (${faixaTexto(ctx.faixa)}). O valor exato muda a alíquota efetiva dentro da faixa.` : '');
-  $('infoFolha').textContent = ctx && ctx.fatorR !== null && ctx.folha12 > 0 ? `Fator R: ${pct(ctx.fatorR)} ${ctx.fatorR >= dados.fatorRMinimo ? '(28% ou mais: Anexo III)' : '(abaixo de 28%: Anexo V)'}` : '';
-  $('infoFolha').className = 'info' + ($('infoFolha').textContent ? ' ok' : '');
+  // Quadro verde com a faixa da RBT12 e o Fator R, como na Calculadora CBS/IBS
+  let rbtHtml = '';
+  if (ctx && ctx.rbt12 > 0) {
+    const prop = ctx.proporcional ? `RBT12 proporcional (${esc(ctx.proporcional)}): ${brl(ctx.rbt12)}. ` : '';
+    rbtHtml = ctx.faixa >= 0
+      ? `<span>Faixa da receita bruta</span><b>${ctx.faixa + 1}ª faixa</b>${faixaTexto(ctx.faixa)}. ${prop}O valor exato muda a alíquota efetiva dentro da faixa.${ctx.sublimite ? ' Acima do sublimite: ICMS/ISS fora do DAS.' : ''}`
+      : `<span>Faixa da receita bruta</span><b>Acima de R$ 4,8 milhões</b>a empresa é excluída do Simples Nacional.`;
+  }
+  $('infoRbt').innerHTML = rbtHtml;
+  let folhaHtml = '';
+  if (ctx && ctx.folha12 > 0) {
+    folhaHtml = ctx.fatorR === null || !(ctx.rbt12 > 0)
+      ? '<span>Fator R</span>Informe a receita bruta para calcular o Fator R.'
+      : `<span>Fator R</span><b>${pct(ctx.fatorR)}</b>${ctx.fatorR >= dados.fatorRMinimo ? 'faixa de 28% ou mais: a atividade 09 vai para o Anexo III.' : 'faixa abaixo de 28%: a atividade 09 fica no Anexo V.'}`;
+  }
+  $('infoFolha').innerHTML = folhaHtml;
   if (ctx) $('impedido').disabled = ctx.sublimite;
   if (ctx && ctx.sublimite) $('impedido').checked = true;
   if (r.erro) { $('resultado').innerHTML = `<div class="caixa erro">${esc(r.erro)}</div>`; return; }
